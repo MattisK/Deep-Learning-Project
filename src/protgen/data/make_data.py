@@ -7,6 +7,7 @@ FAMILIES = ("AcyP", "HPr", "HU")
 AA = "ACDEFGHIKLMNPQRSTVWY"
 special_tokens = ["<PAD>", "<BOS>", "<EOS>"]
 total_tokens = list(special_tokens) + list(AA)
+
 IGNORE_INDEX = -1  # what F.cross_entropy(ignore_index=...) must be given for the generative task
 
 class ProteinDataset(Dataset):

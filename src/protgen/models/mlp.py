@@ -36,6 +36,11 @@ class MLP(torch.nn.Module):
 model = MLP(train_data.vocab_size).to(device)
 print(model)
 
+print(f"Model structure: {model}\n\n")
+
+for name, param in model.named_parameters():
+    print(f"Layer: {name} | Size: {param.size()} | Values : {param[:2]} \n")
+
 X = torch.randint(0, train_data.vocab_size, (4, 3), device=device) # for examples of 3 tokens
 logits = model(X)
 print(logits.shape)                                  # torch.Size([4, 23])
