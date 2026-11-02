@@ -7,11 +7,6 @@ authors = [
     { name = "Mattis Kragh", email = "69474296+MattisK@users.noreply.github.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
-
-[project.scripts]
-deep-learning-project = "deep_learning_project:main"
-
-[build-system]
-requires = ["uv_build>=0.12.5,<0.13.0"]
-build-backend = "uv_build"
+dependencies = [
+    "torch>=2.15.0",
+]
