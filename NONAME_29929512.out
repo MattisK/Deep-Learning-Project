@@ -1,0 +1,39 @@
+/zhome/f8/b/231940/.lsbatch/1794163711.29929512.shell: line 1: syntax error near unexpected token `newline'
+/zhome/f8/b/231940/.lsbatch/1794163711.29929512.shell: line 1: `bsub> '
+
+------------------------------------------------------------
+Sender: LSF System <lsfadmin@hpc.dtu.dk>
+Subject: Job 29929512: <NONAME> in cluster <dcc> Exited
+
+Job <NONAME> was submitted from host <hpclogin1> by user <s261907> in cluster <dcc> at Sun Nov  8 19:48:31 2026
+Job was executed on host(s) <n-62-11-64>, in queue <hpc>, as user <s261907> in cluster <dcc> at Sun Nov  8 19:48:33 2026
+</zhome/f8/b/231940> was used as the home directory.
+</zhome/f8/b/231940/Deep-Learning-Project> was used as the working directory.
+Started at Sun Nov  8 19:48:33 2026
+Terminated at Sun Nov  8 19:48:33 2026
+Results reported at Sun Nov  8 19:48:33 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+bsub> 
+------------------------------------------------------------
+
+Exited with exit code 2.
+
+Resource usage summary:
+
+    CPU time :                                   0.43 sec.
+    Max Memory :                                 -
+    Average Memory :                             -
+    Total Requested Memory :                     1024.00 MB
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              -
+    Max Threads :                                -
+    Run time :                                   0 sec.
+    Turnaround time :                            2 sec.
+
+The output (if any) is above this job summary.
+
