@@ -20,6 +20,7 @@ class PositionalEncoding(nn.Module):
         super(PositionalEncoding, self).__init__()
         self.dropout = nn.Dropout(p=dropout)
 
+        # Compute the positional encodings once in log space.
         pe = torch.zeros(max_len, d_model)
         position = torch.arange(0, max_len).unsqueeze(1)
         div_term = torch.exp(torch.arange(0, d_model, 2) * -(math.log(10_000.0) / d_model))
@@ -35,6 +36,7 @@ class PositionalEncoding(nn.Module):
 
     
 def attention(query, key, value, mask=None, dropout=None):
+    "Compute 'Scaled Dot Product Attention'"
     d_k = query.size(-1)
     scores = torch.matmul(query, key.transpose(-2, -1)) / math.sqrt(d_k)
     if mask is not None:
@@ -46,26 +48,33 @@ def attention(query, key, value, mask=None, dropout=None):
 
 
 class MultiHeadedAttention(nn.Module):
+    """A simple Multi-head attention layer."""
     def __init__(self, h, d_model, dropout=0.1):
         super(MultiHeadedAttention, self).__init__()
         assert d_model % h == 0
+        # We assume d_v always equals d_k
         self.d_k = d_model // h
         self.h = h
         self.linears = nn.ModuleList([nn.Linear(d_model, d_model) for _ in range(4)])
-        self.attn = None
+        self.attn = None # store the attention maps
         self.dropout = nn.Dropout(p=dropout)
 
 
     def forward(self, query, key, value, mask=None):
         nbatches = query.size(0)
         if mask is not None:
+            # Same mask applied to all h heads.
             mask = mask.unsqueeze(1)
 
+        # 1) Do all the linear projections in batch from d_model => h x d_k
         query, key, value = [l(x).view(nbatches, -1, self.h, self.d_k).transpose(1, 2) for l, x in zip(self.linears, (query, key, value))]
 
+        # 2) Apply attention on all the projected vectors in batch.
         x, self.attn = attention(query, key, value, mask=mask, dropout=self.dropout)
 
+        # 3) "Concat" using a view and apply a final linear. 
         x = x.transpose(1, 2).contiguous().view(nbatches, -1, self.h * self.d_k)
+        
         return self.linears[-1](x)
 
 
@@ -115,12 +124,15 @@ class TransformerLanguageModel(nn.Module):
         return self.linear(h)
 
     # sample is inspired by the notebook version for the RNN
-    def sample(self, BOS, PAD, batch_size=1, num_steps=128, temperature=1.0):
+    def sample(self, BOS, PAD, batch_size=1, num_steps=128, temperature=1.0, prevent_repetitions=False):
         token_ids = torch.full((batch_size, 1), BOS, device=self.embeddings.weight.device, dtype=torch.long)
 
-        for _ in tqdm(range(num_steps)):
-            logits_t = self.forward(token_ids)[:, -1:] / temperature
-            logits_t[:, :, [PAD, BOS]] = -math.inf
+        for t in tqdm(range(num_steps)):
+            logits = self.forward(token_ids)
+            logits_t = logits[:, -1:] / temperature
+            if prevent_repetitions and t > 0:
+                # mask the last generated tokens to avoid repetitions
+                logits_t.scatter_(index=token_ids[:,-1:, None], dim=2, value=-math.inf)
             p_wt = torch.distributions.Categorical(logits=logits_t)
             tokens_t = p_wt.sample()
             token_ids = torch.cat([token_ids, tokens_t], dim=1)
@@ -168,7 +180,7 @@ def validate(model, device, val_loader):
 
 
 if __name__ == "__main__":
-    DEVICE = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
+    DEVICE = torch.device("cpu")
     rich.print(f"Device: {DEVICE}")
 
     BATCH_SIZE = 64
@@ -177,7 +189,7 @@ if __name__ == "__main__":
     RETRAIN = True
 
     LEARNING_RATE = 1e-3
-    NUM_STEPS = 5_000
+    NUM_STEPS = 10
 
     train_set = ProteinDataset("data/train.csv")
     val_set = ProteinDataset("data/val.csv")
@@ -188,7 +200,7 @@ if __name__ == "__main__":
     train_loader = DataLoader(train_set, batch_size=BATCH_SIZE, shuffle=SHUFFLE)
     val_loader = DataLoader(val_set, batch_size=BATCH_SIZE, shuffle=SHUFFLE)
 
-    checkpoint_file = Path("transformer_language_model.ckpt")
+    checkpoint_file = Path("src/protgen/models/transformer_language_model.ckpt")
     model = TransformerLanguageModel(train_set.vocab_size, max_len=train_set.max_length).to(DEVICE)
 
     if checkpoint_file.exists() and not RETRAIN:
@@ -223,6 +235,7 @@ if __name__ == "__main__":
 
             epoch += 1
 
+    torch.save(model.state_dict(), checkpoint_file)
     model.eval()
-    samples = to_sequence(model.sample(BOS=BOS, PAD=PAD, batch_size=256, num_steps=128, temperature=1.0), train_set, EOS)
+    samples = to_sequence(model.sample(BOS=BOS, PAD=PAD, batch_size=256, num_steps=128, temperature=1.0, prevent_repetitions=True), train_set, EOS)
     write_sequences("results/sequences/transformer.csv", [{"id": f"sample_{i}", "sequence": s} for i, s in enumerate(samples)])
