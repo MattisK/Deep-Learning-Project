@@ -74,7 +74,7 @@ class MultiHeadedAttention(nn.Module):
 
         # 3) "Concat" using a view and apply a final linear. 
         x = x.transpose(1, 2).contiguous().view(nbatches, -1, self.h * self.d_k)
-        
+
         return self.linears[-1](x)
 
 
@@ -124,7 +124,7 @@ class TransformerLanguageModel(nn.Module):
         return self.linear(h)
 
     # sample is inspired by the notebook version for the RNN
-    def sample(self, BOS, PAD, batch_size=1, num_steps=128, temperature=1.0, prevent_repetitions=False):
+    def sample(self, BOS, batch_size=1, num_steps=128, temperature=1.0, prevent_repetitions=False):
         token_ids = torch.full((batch_size, 1), BOS, device=self.embeddings.weight.device, dtype=torch.long)
 
         for t in tqdm(range(num_steps)):
@@ -137,7 +137,7 @@ class TransformerLanguageModel(nn.Module):
             tokens_t = p_wt.sample()
             token_ids = torch.cat([token_ids, tokens_t], dim=1)
 
-        return token_ids[:, 1:]
+        return token_ids
 
 
 # Next follows some helper functions
@@ -237,5 +237,5 @@ if __name__ == "__main__":
 
     torch.save(model.state_dict(), checkpoint_file)
     model.eval()
-    samples = to_sequence(model.sample(BOS=BOS, PAD=PAD, batch_size=256, num_steps=128, temperature=1.0, prevent_repetitions=True), train_set, EOS)
+    samples = to_sequence(model.sample(BOS=BOS, batch_size=256, num_steps=128, temperature=1.0, prevent_repetitions=True), train_set, EOS)
     write_sequences("results/sequences/transformer.csv", [{"id": f"sample_{i}", "sequence": s} for i, s in enumerate(samples)])
