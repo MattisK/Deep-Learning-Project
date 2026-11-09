@@ -174,6 +174,8 @@ if __name__ == "__main__":
     BATCH_SIZE = 64
     SHUFFLE = True
 
+    RETRAIN = True
+
     LEARNING_RATE = 1e-3
     NUM_STEPS = 5_000
 
@@ -189,7 +191,7 @@ if __name__ == "__main__":
     checkpoint_file = Path("transformer_language_model.ckpt")
     model = TransformerLanguageModel(train_set.vocab_size, max_len=train_set.max_length).to(DEVICE)
 
-    if checkpoint_file.exists():
+    if checkpoint_file.exists() and not RETRAIN:
         model.load_state_dict(torch.load(checkpoint_file, map_location=DEVICE))
 
     optimiser = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE, betas=(0.9, 0.98), eps=1e-9)
