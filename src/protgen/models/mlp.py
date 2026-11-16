@@ -1,49 +1,50 @@
+import math
+
 import torch
-from protgen.data import ProteinDataset
 
-train_data = ProteinDataset("data/train.csv")
-val_data = ProteinDataset("data/val.csv")
-print(train_data)
-# ProteinDataset(num_samples=16020, vocab_size=23, num_classes=3, max_length=129)
-
-x, x_shifted, y, length = train_data[0]
-train_loader = torch.utils.data.DataLoader(train_data, batch_size=32, shuffle=True)
-
-for x, x_shifted, y, length in train_loader:
-    ...
-
-device = torch.accelerator.current_accelerator().type if torch.accelerator.is_available() else "cpu"
-print(f"Using {device} device")
 
 class MLP(torch.nn.Module):
+    """MLP language model akin to Figure 1 in Bengio et al. (2003): the previous `context` tokens
+    -> shared embedding -> concatenate -> tanh hidden layer -> logits for the next token.
+
+    Built like the network in notebook 3.4 and the PyTorch tutorial "Build the Neural Network":
+    https://docs.pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html
+    """
+
     def __init__(self, vocab_size, context=3, emb_dim=16, hidden=64): # vocab size = 20+3 (AA + special tokens from make_data), embedding dimension arbitrarily chosen to 16, h =64 arbitrarily chosen
         #TODO: gaussian process to choose hyperparameters
         super().__init__()
-        self.embedding = torch.nn.Embedding(vocab_size, emb_dim)   # 23, emb_dim
-        self.flatten = torch.nn.Flatten()
+        self.context = context
+        self.embedding = torch.nn.Embedding(vocab_size, emb_dim)   # 23, emb_dim     (C in Bengio)
+        self.flatten = torch.nn.Flatten()                          # concatenates the `context` embeddings
         self.linear = torch.nn.Sequential(
-            torch.nn.Linear(context * emb_dim, hidden),            # 3*emb_dim, h
+            torch.nn.Linear(context * emb_dim, hidden),            # 3*emb_dim, h    (H, d in Bengio)
             torch.nn.Tanh(),
-            torch.nn.Linear(hidden, vocab_size),                   # h, 23 possible next tokens
+            torch.nn.Linear(hidden, vocab_size),                   # h, 23 possible next tokens   (U, b in Bengio)
         )
 
+        # Initialisation as in notebook 3.4: Xavier Glorot weights and zero biases (Xavier is made for tanh)
+        for layer in self.linear:
+            if isinstance(layer, torch.nn.Linear):
+                torch.nn.init.xavier_normal_(layer.weight)
+                torch.nn.init.constant_(layer.bias, 0)
+
     def forward(self, x):
-        x = self.embedding(x)    # following https://docs.pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html
-        x = self.flatten(x)      
-        logits = self.linear(x)  
-        return logits            
+        # x: [N, context] token ids of the previous `context` tokens
+        x = self.embedding(x)    # [N, context, emb_dim]
+        x = self.flatten(x)      # [N, context * emb_dim]
+        logits = self.linear(x)  # [N, vocab_size], raw logits like in notebook 3.4 (CrossEntropyLoss does the softmax)
+        return logits
 
-model = MLP(train_data.vocab_size).to(device)
-print(model)
+    @torch.no_grad()
+    def sample(self, BOS, PAD, batch_size=1, num_steps=128, temperature=1.0):
+        # Start from `context` <BOS> tokens, the same front padding the training windows get.
+        token_ids = torch.full((batch_size, self.context), BOS, device=self.embedding.weight.device, dtype=torch.long)
 
-print(f"Model structure: {model}\n\n")
+        for _ in range(num_steps):
+            logits_t = self.forward(token_ids[:, -self.context:]) / temperature   # [B, vocab_size]
+            logits_t[:, [PAD, BOS]] = -math.inf
+            tokens_t = torch.distributions.Categorical(logits=logits_t).sample()  # [B]
+            token_ids = torch.cat([token_ids, tokens_t[:, None]], dim=1)
 
-for name, param in model.named_parameters():
-    print(f"Layer: {name} | Size: {param.size()} | Values : {param[:2]} \n")
-
-X = torch.randint(0, train_data.vocab_size, (4, 3), device=device) # for examples of 3 tokens
-logits = model(X)
-print(logits.shape)                                  # torch.Size([4, 23])
-pred_probab = torch.nn.Softmax(dim=1)(logits)
-y_pred = pred_probab.argmax(1)
-print(f"Predicted next token: {y_pred}")
+        return token_ids[:, self.context:]
