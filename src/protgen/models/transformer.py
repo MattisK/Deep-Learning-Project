@@ -124,12 +124,13 @@ class TransformerLanguageModel(nn.Module):
         return self.linear(h)
 
     # sample is inspired by the notebook version for the RNN
-    def sample(self, BOS, batch_size=1, num_steps=128, temperature=1.0, prevent_repetitions=False):
+    def sample(self, BOS, PAD, batch_size=1, num_steps=128, temperature=1.0, prevent_repetitions=False):
         token_ids = torch.full((batch_size, 1), BOS, device=self.embeddings.weight.device, dtype=torch.long)
 
         for t in tqdm(range(num_steps)):
             logits = self.forward(token_ids)
             logits_t = logits[:, -1:] / temperature
+            logits_t[:, :, [PAD, BOS]] = -math.inf     #like the MLP sampler
             if prevent_repetitions and t > 0:
                 # mask the last generated tokens to avoid repetitions
                 logits_t.scatter_(index=token_ids[:,-1:, None], dim=2, value=-math.inf)
@@ -180,7 +181,9 @@ def validate(model, device, val_loader):
 
 
 if __name__ == "__main__":
-    DEVICE = torch.device("cpu")
+    torch.manual_seed(0)
+
+    DEVICE = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
     rich.print(f"Device: {DEVICE}")
 
     BATCH_SIZE = 64
@@ -188,8 +191,8 @@ if __name__ == "__main__":
 
     RETRAIN = True
 
-    LEARNING_RATE = 1e-3
-    NUM_STEPS = 10
+    LEARNING_RATE = 3e-4
+    NUM_STEPS = 20_000
 
     train_set = ProteinDataset("data/train.csv")
     val_set = ProteinDataset("data/val.csv")
@@ -212,6 +215,7 @@ if __name__ == "__main__":
 
     step = 0
     epoch = 0
+    best_val = float("inf")
     model.train()
     with tqdm(total=NUM_STEPS) as tqdm_bar:
         while step < NUM_STEPS:
@@ -227,15 +231,18 @@ if __name__ == "__main__":
                 tqdm_bar.update(1)
 
                 if step % 250 == 0:
-                    rich.print(f"step={step}, val_loss={validate(model, DEVICE, val_loader)}")
-                    torch.save(model.state_dict(), checkpoint_file)
+                    val_loss = validate(model, DEVICE, val_loader)
+                    rich.print(f"step={step}, val_loss={val_loss}")
+                    if val_loss < best_val:                      # save only when validation improves
+                        best_val = val_loss
+                        torch.save(model.state_dict(), checkpoint_file)
 
                 if step >= NUM_STEPS:
                     break
 
             epoch += 1
 
-    torch.save(model.state_dict(), checkpoint_file)
+    model.load_state_dict(torch.load(checkpoint_file, map_location=DEVICE))
     model.eval()
-    samples = to_sequence(model.sample(BOS=BOS, batch_size=256, num_steps=128, temperature=1.0, prevent_repetitions=True), train_set, EOS)
+    samples = to_sequence(model.sample(BOS=BOS, PAD=PAD, batch_size=256, num_steps=128, temperature=1.0, prevent_repetitions=False), train_set, EOS)
     write_sequences("results/sequences/transformer.csv", [{"id": f"sample_{i}", "sequence": s} for i, s in enumerate(samples)])

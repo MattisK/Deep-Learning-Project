@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'linux'",
@@ -42,7 +42,7 @@ eval = [
 
 [package.metadata]
 requires-dist = [
-    { name = "biotite", specifier = ">=1.7.1" },
+    { name = "biotite", specifier = ">=1.7.1,<2" },
     { name = "hydra-core", specifier = ">=1.3.8" },
     { name = "ipykernel", specifier = ">=7.3.0" },
     { name = "matplotlib", specifier = ">=3.11.2" },
@@ -114,8 +114,8 @@ name = "anyio"
 version = "4.16.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "idna", marker = "sys_platform != 'emscripten'" },
-    { name = "typing-extensions", marker = "python_full_version < '3.15' and sys_platform != 'emscripten'" },
+    { name = "idna" },
+    { name = "typing-extensions", marker = "python_full_version < '3.15'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a1/98/7e457a3b014976887a050561955c0b76e1e7e2d6e27b78ecef2ef80518f2/anyio-4.16.0.tar.gz", hash = "sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb", size = 310971, upload-time = "2026-11-01T11:20:07.282Z" }
 wheels = [
@@ -142,7 +142,7 @@ wheels = [
 
 [[package]]
 name = "biotite"
-version = "2.0.0"
+version = "1.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "biotraj" },
@@ -152,20 +152,20 @@ dependencies = [
     { name = "packaging" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b4/92/d38007f947646f694caaa9a4176938920dee9ec601764ae3be1e8b604849/biotite-2.0.0.tar.gz", hash = "sha256:0adfb641b1b8879190c5f1e413ec2423cf6fcd7f0739ab62a8ddbca970aa753c", size = 40843411, upload-time = "2026-10-18T07:53:39.869Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f3/a3/f80315ca7e443e7d41d4eb9e9b101c4d3500dd8931c29fbac41d836d2ea6/biotite-1.8.0.tar.gz", hash = "sha256:7cef4a2a2acc142b9b3c10fe39070e6f4faa7bf65358ebf2bc05f1b0719a0c0b", size = 40881816, upload-time = "2026-10-16T10:46:03.001Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/56/20/997439c1115790f285707f40177e3c79f537a5eae9a90c650049a7a03d87/biotite-2.0.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:cf73be4c7f8a6d54df92283d6bdfa42751d0a18d17e696cac9a0966427b9e814", size = 41867036, upload-time = "2026-10-18T07:53:03.393Z" },
-    { url = "https://files.pythonhosted.org/packages/db/27/748cfbab8404fcf60758f02df7f4d673f4e3b52e30f5a87cb43ab2dd180d/biotite-2.0.0-cp313-cp313-manylinux_2_28_aarch64.whl", hash = "sha256:f85d945a78f1d08d04f95135c3263fc12862bf2e3277560f6d91243f07ba8bee", size = 41894314, upload-time = "2026-10-18T07:53:06.368Z" },
-    { url = "https://files.pythonhosted.org/packages/78/c6/d616e4914d048379e4d2277263ad3746ec689d8892c56320c8d44c50cfdc/biotite-2.0.0-cp313-cp313-manylinux_2_28_x86_64.whl", hash = "sha256:8df3f6a357d74d34ec87a6090ae09a9a3afa1a742086fb0152db511260ec3e01", size = 41996725, upload-time = "2026-10-18T07:53:09.093Z" },
-    { url = "https://files.pythonhosted.org/packages/13/77/07809cc18dc90600544153f779a9aded4569181eca4cfa9c23e5b0ea8e5b/biotite-2.0.0-cp313-cp313-win_amd64.whl", hash = "sha256:f5f190db84da4cf6443f559a125bd8e002ea09c8d0817493bd344fe7935b4d51", size = 41781754, upload-time = "2026-10-18T07:53:12.538Z" },
-    { url = "https://files.pythonhosted.org/packages/46/a2/a23b96280251c0dbc27772ef2953160525df8e08d0d333ae0292d8157527/biotite-2.0.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:f853c6c9b5a4ffdbeff10d9a43edf881458fe415dfe4146065d0646f4b6436d3", size = 41866482, upload-time = "2026-10-18T07:53:15.677Z" },
-    { url = "https://files.pythonhosted.org/packages/b0/fa/9bd67e7f389c193a0bfdff4601360a057e147ded09b125422a863270311a/biotite-2.0.0-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:d88da6b9b418a598aaee12bc1be808ac0803d6374c3dd2223325598bc7dbbfea", size = 41895124, upload-time = "2026-10-18T07:53:19.184Z" },
-    { url = "https://files.pythonhosted.org/packages/3b/4c/4612522b75d4eb77c7f355074fed68af13b6219bca232bb6b0e2a4f15fba/biotite-2.0.0-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:36f8d3fb0f85691abe81e29a1f0af2c72d5bf29908b01c333d81fe4cecfc1a73", size = 41998491, upload-time = "2026-10-18T07:53:22.463Z" },
-    { url = "https://files.pythonhosted.org/packages/d3/13/a1e3b96637b9bd45c880d9023f5eda030e2a977a01e7162b5c1b9431ff51/biotite-2.0.0-cp314-cp314-win_amd64.whl", hash = "sha256:4fc0bd76ea728f1859a143ed99dd596281294af39f3d2bc6824fa49101bce17d", size = 41715469, upload-time = "2026-10-18T07:53:25.483Z" },
-    { url = "https://files.pythonhosted.org/packages/94/0e/dca472eceacaab1164d1b44c24424385ff699fbd61d2a35279574f757cd1/biotite-2.0.0-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:0f007f1a7f0b9754ec7bb5541038b0649021e5bed32c1d1e832a8667005d8982", size = 41866711, upload-time = "2026-10-18T07:53:28.262Z" },
-    { url = "https://files.pythonhosted.org/packages/34/92/06da5aa611d97d04f845388cc62560db9d45840bcaec8289b41b5124ea9d/biotite-2.0.0-cp315-cp315-manylinux_2_28_aarch64.whl", hash = "sha256:3b215c66a49ffc3475e7a01ae7962acb76110eae74121025806adf7c06f93ab9", size = 41894944, upload-time = "2026-10-18T07:53:30.975Z" },
-    { url = "https://files.pythonhosted.org/packages/c6/2e/bfea34ecf648cf8255832dade0fde4d03b7eb492bca7c37292e50953ad51/biotite-2.0.0-cp315-cp315-manylinux_2_28_x86_64.whl", hash = "sha256:a311aa731eaeea3d487717e29a80f494fd43721164e8d413cda100a0d4df2b86", size = 41998633, upload-time = "2026-10-18T07:53:33.866Z" },
-    { url = "https://files.pythonhosted.org/packages/26/f1/06060737de30a5cc104b73499d18ca26c8e1fd9c82560064679f8b9c4d94/biotite-2.0.0-cp315-cp315-win_amd64.whl", hash = "sha256:5f9163bc9aa3dcd1bb6d4b3e7ec140f6942cfde27f65b20e660545e2230d7749", size = 41715633, upload-time = "2026-10-18T07:53:36.689Z" },
+    { url = "https://files.pythonhosted.org/packages/80/c8/7e1b31a3b84fb5fd42554119eec9f1a87e28208b5a65ef38d90970e96a95/biotite-1.8.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:ba68d41503b88e6c1bc5fce1742fb16673ecd98b6c796d53653e9d8a972da707", size = 43113042, upload-time = "2026-10-16T10:45:10.465Z" },
+    { url = "https://files.pythonhosted.org/packages/2b/df/a1a670d8fbc0af7a16b43f45a1074432ead995f216bad133034cfeeb4bbf/biotite-1.8.0-cp313-cp313-manylinux_2_28_aarch64.whl", hash = "sha256:d36f6e8502135905404bb34684e7ea570b8ab60bee30f147317ed51fcfb8356f", size = 45564291, upload-time = "2026-10-16T10:45:14.965Z" },
+    { url = "https://files.pythonhosted.org/packages/c7/c5/86adb0b91269dc546bebdb8283c537723bd0eda78706b06093df39c53654/biotite-1.8.0-cp313-cp313-manylinux_2_28_x86_64.whl", hash = "sha256:1623f50da60e537ba1cd7b1ee3db5c6aceac2037d5f9844f03ee79ce9a8d16e4", size = 45693376, upload-time = "2026-10-16T10:45:18.865Z" },
+    { url = "https://files.pythonhosted.org/packages/47/13/7f5ffeb6671fc0a0caf181ec9303c1e5760382b335eb5baff439c2983a50/biotite-1.8.0-cp313-cp313-win_amd64.whl", hash = "sha256:57b5e46e03f771610a45ed105ef44ec24e3c16b74ad62695ed71cceb2c9be373", size = 42952929, upload-time = "2026-10-16T10:45:23.07Z" },
+    { url = "https://files.pythonhosted.org/packages/01/72/766325f12899ad5cfc806160a5680512774c4fb4f1441e83e595e6038f59/biotite-1.8.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:26e70c8360f029d6510af34128446cffeba24d3c26d2e160b6b9a27714958d74", size = 43131407, upload-time = "2026-10-16T10:45:28.215Z" },
+    { url = "https://files.pythonhosted.org/packages/0b/a0/b756aaeb4559004217ea7abc4c3ed20d417b4f5b5f6a1ea326e77652c154/biotite-1.8.0-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:cda585118e8df8d4247c1cbaedb8025b191f9b0ccd6d9f8805d47f4f2769be39", size = 45574808, upload-time = "2026-10-16T10:45:32.415Z" },
+    { url = "https://files.pythonhosted.org/packages/bd/8d/6eb0a09bd8519c85662b4b0b1ac4375af4fc20e7178dfdc00157a7b9e4d8/biotite-1.8.0-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:4f4a2e21f623c3eea9abd627587509b6078b9f954da6a934d79d97490af947ff", size = 45678488, upload-time = "2026-10-16T10:45:36.985Z" },
+    { url = "https://files.pythonhosted.org/packages/fa/1d/ffcc4f6f072f3bfd6da5fddbced804a9a811733fa0f87628bbb50bede84f/biotite-1.8.0-cp314-cp314-win_amd64.whl", hash = "sha256:2e652ad63a00593cbf31b4ef953f821ac4bf7523f2197d2baf2afe0af4bda2ad", size = 42905144, upload-time = "2026-10-16T10:45:41.384Z" },
+    { url = "https://files.pythonhosted.org/packages/79/0e/228f80f118aef95f155a1c69b35cf1c78a7ba66623c94e12e36543bf828f/biotite-1.8.0-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:a25a3f1c591922edeca7d3a77baff216a7277cbe21b3da780fe427882626d16c", size = 43130479, upload-time = "2026-10-16T10:45:45.426Z" },
+    { url = "https://files.pythonhosted.org/packages/38/2e/272ef74455d9bf5ab03103c4f57381c1a7332855489bcccfdd946aa46232/biotite-1.8.0-cp315-cp315-manylinux_2_28_aarch64.whl", hash = "sha256:a40e45f268704204dd20282f1ede2418c7e5610f2c3b13c39ef642cef7b0d896", size = 45565017, upload-time = "2026-10-16T10:45:50.031Z" },
+    { url = "https://files.pythonhosted.org/packages/1f/0c/7e976569f583655b1e0ffe4ffc709f7366ec4b1ef343a5ed4c643cbbc712/biotite-1.8.0-cp315-cp315-manylinux_2_28_x86_64.whl", hash = "sha256:4fbb590934257bfb0055174099d94806d2d8d09ebe9f355b465d8fb11433d1a4", size = 45696882, upload-time = "2026-10-16T10:45:54.536Z" },
+    { url = "https://files.pythonhosted.org/packages/68/0d/af49793495b579747ed914537fa82858106f081a12e578c181ed181e7f37/biotite-1.8.0-cp315-cp315-win_amd64.whl", hash = "sha256:eb36c17e4decc069d1ec89e432241a5b6468dcbe63df31b82f880e6cd1afd341", size = 42904498, upload-time = "2026-10-16T10:45:58.552Z" },
 ]
 
 [[package]]
@@ -198,7 +198,7 @@ name = "cffi"
 version = "2.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pycparser", marker = "implementation_name != 'PyPy'" },
+    { name = "pycparser" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz", hash = "sha256:dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be", size = 530807, upload-time = "2026-08-03T21:21:18.939Z" }
 wheels = [
@@ -494,7 +494,7 @@ name = "cuda-bindings"
 version = "12.9.10"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cuda-pathfinder", marker = "sys_platform == 'linux'" },
+    { name = "cuda-pathfinder" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d4/a3/8bd63adbcb89d2b14e9abadc3446a79bcc6b5b8915d2942614a529204b1a/cuda_bindings-12.9.10-cp313-cp313-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:ddc659577e2aa27f1785eb5c7cf68f03e8d5036221f2da910a4ea0cfa7d677b4", size = 6927409, upload-time = "2026-10-15T14:12:07.491Z" },
@@ -527,34 +527,34 @@ wheels = [
 
 [package.optional-dependencies]
 cublas = [
-    { name = "nvidia-cublas-cu12", marker = "sys_platform == 'linux'" },
+    { name = "nvidia-cublas-cu12" },
 ]
 cudart = [
-    { name = "nvidia-cuda-runtime-cu12", marker = "sys_platform == 'linux'" },
+    { name = "nvidia-cuda-runtime-cu12" },
 ]
 cufft = [
-    { name = "nvidia-cufft-cu12", marker = "sys_platform == 'linux'" },
+    { name = "nvidia-cufft-cu12" },
 ]
 cufile = [
-    { name = "nvidia-cufile-cu12", marker = "sys_platform == 'linux'" },
+    { name = "nvidia-cufile-cu12" },
 ]
 cupti = [
-    { name = "nvidia-cuda-cupti-cu12", marker = "sys_platform == 'linux'" },
+    { name = "nvidia-cuda-cupti-cu12" },
 ]
 curand = [
-    { name = "nvidia-curand-cu12", marker = "sys_platform == 'linux'" },
+    { name = "nvidia-curand-cu12" },
 ]
 cusolver = [
-    { name = "nvidia-cusolver-cu12", marker = "sys_platform == 'linux'" },
+    { name = "nvidia-cusolver-cu12" },
 ]
 cusparse = [
-    { name = "nvidia-cusparse-cu12", marker = "sys_platform == 'linux'" },
+    { name = "nvidia-cusparse-cu12" },
 ]
 nvrtc = [
-    { name = "nvidia-cuda-nvrtc-cu12", marker = "sys_platform == 'linux'" },
+    { name = "nvidia-cuda-nvrtc-cu12" },
 ]
 nvtx = [
-    { name = "nvidia-nvtx-cu12", marker = "sys_platform == 'linux'" },
+    { name = "nvidia-nvtx-cu12" },
 ]
 
 [[package]]
@@ -706,8 +706,8 @@ name = "httpcore2"
 version = "2.16.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "h11", marker = "sys_platform != 'emscripten'" },
-    { name = "truststore", marker = "sys_platform != 'emscripten'" },
+    { name = "h11" },
+    { name = "truststore" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c0/61/afa9d6b7452f9eca73f73d45324eb0bb52f098fd5e6049bf6b8263be9b4e/httpcore2-2.16.0.tar.gz", hash = "sha256:c72cd0413563b17e1cd8354677dff887466f8ec2551679759e93126534428643", size = 69886, upload-time = "2026-10-21T07:09:45.31Z" }
 wheels = [
@@ -1381,7 +1381,7 @@ name = "nvidia-cudnn-cu12"
 version = "9.10.2.21"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas-cu12", marker = "sys_platform == 'linux'" },
+    { name = "nvidia-cublas-cu12" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/fa/41/e79269ce215c857c935fd86bcfe91a451a584dfc27f1e068f568b9ad1ab7/nvidia_cudnn_cu12-9.10.2.21-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:c9132cc3f8958447b4910a1720036d9eff5928cc3179b0a51fb6d167c6cc87d8", size = 705026878, upload-time = "2025-06-06T21:52:51.348Z" },
@@ -1393,7 +1393,7 @@ name = "nvidia-cufft-cu12"
 version = "11.3.0.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-nvjitlink-cu12", marker = "sys_platform == 'linux'" },
+    { name = "nvidia-nvjitlink-cu12" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/1f/37/c50d2b2f2c07e146776389e3080f4faf70bcc4fa6e19d65bb54ca174ebc3/nvidia_cufft_cu12-11.3.0.4-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:d16079550df460376455cba121db6564089176d9bac9e4f360493ca4741b22a6", size = 200164144, upload-time = "2024-11-20T17:40:58.288Z" },
@@ -1427,9 +1427,9 @@ name = "nvidia-cusolver-cu12"
 version = "11.7.1.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas-cu12", marker = "sys_platform == 'linux'" },
-    { name = "nvidia-cusparse-cu12", marker = "sys_platform == 'linux'" },
-    { name = "nvidia-nvjitlink-cu12", marker = "sys_platform == 'linux'" },
+    { name = "nvidia-cublas-cu12" },
+    { name = "nvidia-cusparse-cu12" },
+    { name = "nvidia-nvjitlink-cu12" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/93/17/dbe1aa865e4fdc7b6d4d0dd308fdd5aaab60f939abfc0ea1954eac4fb113/nvidia_cusolver_cu12-11.7.1.2-py3-none-manylinux2014_aarch64.whl", hash = "sha256:0ce237ef60acde1efc457335a2ddadfd7610b892d94efee7b776c64bb1cac9e0", size = 157833628, upload-time = "2024-10-01T17:05:05.591Z" },
@@ -1443,7 +1443,7 @@ name = "nvidia-cusparse-cu12"
 version = "12.5.4.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-nvjitlink-cu12", marker = "sys_platform == 'linux'" },
+    { name = "nvidia-nvjitlink-cu12" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/eb/eb/6681efd0aa7df96b4f8067b3ce7246833dd36830bb4cec8896182773db7d/nvidia_cusparse_cu12-12.5.4.2-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:d25b62fb18751758fe3c93a4a08eff08effedfe4edf1c6bb5afd0890fe88f887", size = 216451147, upload-time = "2024-11-20T17:44:18.055Z" },
@@ -1606,7 +1606,7 @@ name = "pexpect"
 version = "4.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "ptyprocess", marker = "sys_platform != 'emscripten' and sys_platform != 'win32'" },
+    { name = "ptyprocess" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/42/92/cc564bf6381ff43ce1f4d06852fc19a2f11d180f23dc32d9588bee2f149d/pexpect-4.9.0.tar.gz", hash = "sha256:ee7d41123f3c9911050ea2c2dac107568dc43b2d3b0c7557a33212c398ead30f", size = 166450, upload-time = "2023-11-25T09:07:26.339Z" }
 wheels = [

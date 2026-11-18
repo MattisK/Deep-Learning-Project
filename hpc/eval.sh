@@ -23,3 +23,8 @@
 source hpc/env.sh
 
 uv run --group eval python eval/eval.py --samples results/sequences/mock_data.csv --fold   
+
+#For MLP: 
+#uv run --group eval python eval/eval.py --samples results/sequences/control_real.csv --fold
+#uv run --group eval python eval/eval.py --samples results/sequences/control_shuffled.csv --fold
+#uv run --group eval python eval/eval.py --samples results/sequences/mlp.csv --fold
