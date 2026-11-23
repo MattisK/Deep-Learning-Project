@@ -5,6 +5,7 @@
 #BSUB -gpu "num=1:mode=exclusive_process"
 #BSUB -W 24:00
 #BSUB -R "rusage[mem=8GB]"
+#BSUB -R "span[hosts=1]"
 #BSUB -o hpc/logs/train_%J.out
 #BSUB -e hpc/logs/train_%J.err
 
@@ -17,6 +18,8 @@
 ##BSUB -N
 
 source hpc/env.sh   # uv on the PATH, caches off the home quota
+
+mkdir -p logs   # the study database lives here, and logs/ is gitignored so a clone has none
 
 export TQDM_DISABLE=1   # the progress bar would fill the .out file with thousands of lines
 
