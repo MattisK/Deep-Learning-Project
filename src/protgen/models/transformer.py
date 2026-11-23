@@ -301,12 +301,15 @@ if __name__ == "__main__":
     DROPOUT = 0.1
 
     WARMUP_STEPS = 4_000
-    NUM_STEPS = 25_000
-    EVAL_EVERY = 250        # 16020 / 64 = 250.3 steps, so one record is about one epoch
+    NUM_EPOCHS = 100        # the same budget the trials in tuning_transformer.py are given
 
     train_set = ProteinDataset("data/train.csv")
     val_set = ProteinDataset("data/val.csv")
     rich.print(train_set)
+
+    # Derived as in tuning_transformer.py, so the winning trial transfers directly
+    steps_per_epoch = len(train_set) // BATCH_SIZE
+    num_steps = NUM_EPOCHS * steps_per_epoch
 
     BOS, EOS, PAD = (train_set.vocab[t] for t in ("<BOS>", "<EOS>", "<PAD>"))
 
@@ -327,7 +330,7 @@ if __name__ == "__main__":
     optimiser = torch.optim.Adam(model.parameters(), lr=1.0, betas=(0.9, 0.98), eps=1e-9) # as in the paper
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimiser, lambda step: learning_rate(step, D_MODEL, WARMUP_STEPS))
 
-    history = train(model, optimiser, scheduler, train_loader, val_loader, DEVICE, NUM_STEPS, EVAL_EVERY, checkpoint_file)
+    history = train(model, optimiser, scheduler, train_loader, val_loader, DEVICE, num_steps, steps_per_epoch, checkpoint_file)
     plot_history(history, "results/transformer_training_curves.png")
 
     model.load_state_dict(torch.load(checkpoint_file, map_location=DEVICE))
