@@ -301,7 +301,7 @@ if __name__ == "__main__":
     DROPOUT = 0.1
 
     WARMUP_STEPS = 4_000
-    NUM_STEPS = 20_000
+    NUM_STEPS = 25_000
     EVAL_EVERY = 250        # 16020 / 64 = 250.3 steps, so one record is about one epoch
 
     train_set = ProteinDataset("data/train.csv")
@@ -324,7 +324,7 @@ if __name__ == "__main__":
     # LambdaLR multiplies the optimiser's own lr by the factor it is given, so the base lr is 1.0
     # and learning_rate() is the absolute learning rate of equation 3.
     # https://docs.pytorch.org/docs/stable/generated/torch.optim.lr_scheduler.LambdaLR.html
-    optimiser = torch.optim.Adam(model.parameters(), lr=1.0, betas=(0.9, 0.98), eps=1e-9)
+    optimiser = torch.optim.Adam(model.parameters(), lr=1.0, betas=(0.9, 0.98), eps=1e-9) # as in the paper
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimiser, lambda step: learning_rate(step, D_MODEL, WARMUP_STEPS))
 
     history = train(model, optimiser, scheduler, train_loader, val_loader, DEVICE, NUM_STEPS, EVAL_EVERY, checkpoint_file)

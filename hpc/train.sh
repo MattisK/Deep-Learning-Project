@@ -3,21 +3,26 @@
 #BSUB -J train
 #BSUB -n 4
 #BSUB -gpu "num=1:mode=exclusive_process"
-#BSUB -W 0:30
+#BSUB -W 24:00
 #BSUB -R "rusage[mem=8GB]"
-#BSUB -o hpc/logs/train.out
-#BSUB -e hpc/logs/train.err
+#BSUB -o hpc/logs/train_%J.out
+#BSUB -e hpc/logs/train_%J.err
 
 # Submit your training run to a GPU queue:   bsub < hpc/train.sh
+# Submit it from the repository root: every path below is relative to it.
 #
 # Uncomment the #BSUB -u/-B/-N lines to be emailed when the job starts and ends.
 ##BSUB -u <EMAIL_ADDRESS>
 ##BSUB -B
 ##BSUB -N
 
-#set -eu
-#cd "$(dirname "$0")/.."
 source hpc/env.sh   # uv on the PATH, caches off the home quota
 
-# Your training command, e.g.:
-# uv run python train.py
+export TQDM_DISABLE=1   # the progress bar would fill the .out file with thousands of lines
+
+# The Optuna study. It writes logs/tuning_transformer.db, which outlives the job: if the job runs
+# out of walltime, submit this again and the study carries on from the trials already in there.
+uv run python src/protgen/tuning_transformer.py
+
+# The final run, once the winning hyperparameters are copied into transformer.py:
+#uv run python src/protgen/models/transformer.py

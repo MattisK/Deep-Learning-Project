@@ -12,7 +12,6 @@ class MLP(torch.nn.Module):
     """
 
     def __init__(self, vocab_size, context=3, emb_dim=16, hidden=64): # vocab size = 20+3 (AA + special tokens from make_data), embedding dimension arbitrarily chosen to 16, h =64 arbitrarily chosen
-        #TODO: gaussian process to choose hyperparameters
         super().__init__()
         self.context = context
         self.embedding = torch.nn.Embedding(vocab_size, emb_dim)   # 23, emb_dim     (C in Bengio)
