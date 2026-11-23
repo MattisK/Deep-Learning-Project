@@ -3,6 +3,7 @@ import rich
 from pathlib import Path
 from tqdm import tqdm
 
+import matplotlib.pyplot as plt
 import torch
 import torch.nn.functional as F
 from torch import nn
@@ -103,7 +104,7 @@ class TransformerLayer(nn.Module):
 
 
 class TransformerLanguageModel(nn.Module):
-    def __init__(self, vocab_size, d_model=128, heads=4, d_feed_forward=512, num_layers=4, dropout=0.1, max_len=129):
+    def __init__(self, vocab_size, d_model=512, heads=8, d_feed_forward=512, num_layers=4, dropout=0.1, max_len=129): # heads, d_feed_forward and D_model chosen as in the paper
         super(TransformerLanguageModel, self).__init__()
         self.d_model = d_model
         self.embeddings = nn.Embedding(vocab_size, d_model)
@@ -116,7 +117,7 @@ class TransformerLanguageModel(nn.Module):
         T = token_ids.size(1)
         ones = torch.ones(T, T, device=token_ids.device)
         mask = torch.tril(ones)[None]
-        h = self.pos(self.embeddings(token_ids))
+        h = self.pos(self.embeddings(token_ids) * math.sqrt(self.d_model)) # multiply by sqrt(d_model) as in the paper
         
         for layer in self.layers:
             h = layer(h, mask)
@@ -155,7 +156,15 @@ def to_sequence(token_ids, dataset, EOS):
     return sequences
 
 
-# This helper function is based on eq. 2 and eq. 7 in the project description
+# Equation 3 in "Attention is all you need": the learning rate rises linearly for warmup_steps
+# steps and then falls with the inverse square root of the step number.
+def learning_rate(step, d_model, warmup_steps):
+    step = max(step, 1)    # LambdaLR starts at step 0, which has no inverse square root
+    return d_model ** -0.5 * min(step ** -0.5, step * warmup_steps ** -1.5)
+
+
+# This helper function is based on eq. 2 and eq. 7 in the project description.
+# It also returns the logits and the targets, so the accuracy costs no second forward pass.
 def language_model_loss(model, batch, device):
     x, x_shifted, _, lengths = batch
 
@@ -166,18 +175,111 @@ def language_model_loss(model, batch, device):
 
     logits = model(x)
 
-    return F.cross_entropy(logits.reshape(-1, logits.size(-1)), x_shifted.reshape(-1), ignore_index=IGNORE_INDEX)
+    loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), x_shifted.reshape(-1), ignore_index=IGNORE_INDEX)
+
+    return loss, logits, x_shifted
 
 
-def validate(model, device, val_loader):
+# Next-token accuracy: how often the argmax over the logits is the target token. The padding
+# positions carry IGNORE_INDEX and are left out, like in the loss.
+def token_accuracy(logits, targets):
+    keep = targets != IGNORE_INDEX
+    correct = (logits.argmax(-1)[keep] == targets[keep]).sum().item()
+    return correct, int(keep.sum())
+
+
+def evaluate(model, device, loader):
     model.eval()
 
+    losses = []
+    correct = 0
+    total = 0
+
     with torch.no_grad():
-        losses = [language_model_loss(model, batch, device).item() for batch in val_loader]
+        for batch in loader:
+            loss, logits, targets = language_model_loss(model, batch, device)
+            losses.append(loss.item())
+            batch_correct, batch_total = token_accuracy(logits, targets)
+            correct += batch_correct
+            total += batch_total
 
     model.train()
 
-    return sum(losses) / len(losses)
+    return sum(losses) / len(losses), correct / total
+
+
+# The training loop, outside __main__ so tuning_transformer.py can use the same loop for every
+# trial, like train() in training.py does for the MLP. Every eval_every steps it records the
+# training averages since the last record together with the validation numbers.
+def train(model, optimiser, scheduler, train_loader, val_loader, device, num_steps, eval_every, checkpoint_file):
+    history = []
+    step = 0
+    best_val = float("inf")
+    run_loss = 0.0
+    run_correct = 0
+    run_total = 0
+
+    model.train()
+    with tqdm(total=num_steps) as tqdm_bar:
+        while step < num_steps:
+            for batch in train_loader:
+                optimiser.zero_grad()
+
+                loss, logits, targets = language_model_loss(model, batch, device)
+                loss.backward()
+
+                optimiser.step()
+                scheduler.step()
+                step += 1
+
+                tqdm_bar.update(1)
+
+                batch_correct, batch_total = token_accuracy(logits, targets)
+                run_loss += loss.item()
+                run_correct += batch_correct
+                run_total += batch_total
+
+                if step % eval_every == 0:
+                    val_loss, val_acc = evaluate(model, device, val_loader)
+                    train_loss = run_loss / eval_every
+                    train_acc = run_correct / run_total
+
+                    history.append({"epoch": step / eval_every, "train_loss": train_loss,
+                                    "train_acc": train_acc, "val_loss": val_loss, "val_acc": val_acc})
+                    rich.print(f"step={step}, train_loss={train_loss:.4f}, val_loss={val_loss:.4f}, train_acc={train_acc:.4f}, val_acc={val_acc:.4f}")
+
+                    run_loss, run_correct, run_total = 0.0, 0, 0
+
+                    if checkpoint_file is not None and val_loss < best_val:   # save only when validation improves
+                        best_val = val_loss
+                        torch.save(model.state_dict(), checkpoint_file)
+
+                if step >= num_steps:
+                    break
+
+    return history
+
+
+# Two panels like results/mlp_training_curves.png, made with the pyplot interface also used in
+# eval/compare_structures.py: https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.subplots.html
+def plot_history(history, path):
+    epochs = [record["epoch"] for record in history]
+
+    figure, (left, right) = plt.subplots(1, 2, figsize=(10, 4))
+
+    left.plot(epochs, [record["train_loss"] for record in history], color="red", label="Train Loss")
+    left.plot(epochs, [record["val_loss"] for record in history], color="blue", label="Val Loss")
+    left.set_xlabel("Epoch")
+    left.set_ylabel("Loss")
+    left.legend()
+
+    right.plot(epochs, [record["train_acc"] for record in history], color="red", label="Train Acc")
+    right.plot(epochs, [record["val_acc"] for record in history], color="blue", label="Val Acc")
+    right.set_xlabel("Epoch")
+    right.set_ylabel("Accuracy")
+    right.legend()
+
+    figure.savefig(path)
 
 
 if __name__ == "__main__":
@@ -191,8 +293,16 @@ if __name__ == "__main__":
 
     RETRAIN = True
 
-    LEARNING_RATE = 3e-4
+    # d_model / heads = 64, the d_k the paper uses (section 3.2.2)
+    D_MODEL = 512
+    HEADS = 8
+    D_FEED_FORWARD = 4*512
+    NUM_LAYERS = 4
+    DROPOUT = 0.1
+
+    WARMUP_STEPS = 4_000
     NUM_STEPS = 20_000
+    EVAL_EVERY = 250        # 16020 / 64 = 250.3 steps, so one record is about one epoch
 
     train_set = ProteinDataset("data/train.csv")
     val_set = ProteinDataset("data/val.csv")
@@ -204,43 +314,21 @@ if __name__ == "__main__":
     val_loader = DataLoader(val_set, batch_size=BATCH_SIZE, shuffle=SHUFFLE)
 
     checkpoint_file = Path("src/protgen/models/transformer_language_model.ckpt")
-    model = TransformerLanguageModel(train_set.vocab_size, max_len=train_set.max_length).to(DEVICE)
+    model = TransformerLanguageModel(train_set.vocab_size, d_model=D_MODEL, heads=HEADS,
+                                     d_feed_forward=D_FEED_FORWARD, num_layers=NUM_LAYERS,
+                                     dropout=DROPOUT, max_len=train_set.max_length).to(DEVICE)
 
     if checkpoint_file.exists() and not RETRAIN:
         model.load_state_dict(torch.load(checkpoint_file, map_location=DEVICE))
 
-    optimiser = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE, betas=(0.9, 0.98), eps=1e-9)
-    # TODO maybe use AdamW?
-    # TODO add lr-scheduler
+    # LambdaLR multiplies the optimiser's own lr by the factor it is given, so the base lr is 1.0
+    # and learning_rate() is the absolute learning rate of equation 3.
+    # https://docs.pytorch.org/docs/stable/generated/torch.optim.lr_scheduler.LambdaLR.html
+    optimiser = torch.optim.Adam(model.parameters(), lr=1.0, betas=(0.9, 0.98), eps=1e-9)
+    scheduler = torch.optim.lr_scheduler.LambdaLR(optimiser, lambda step: learning_rate(step, D_MODEL, WARMUP_STEPS))
 
-    step = 0
-    epoch = 0
-    best_val = float("inf")
-    model.train()
-    with tqdm(total=NUM_STEPS) as tqdm_bar:
-        while step < NUM_STEPS:
-            for batch in train_loader:
-                optimiser.zero_grad()
-
-                loss = language_model_loss(model, batch, DEVICE)
-                loss.backward()
-
-                optimiser.step()
-                step += 1
-
-                tqdm_bar.update(1)
-
-                if step % 250 == 0:
-                    val_loss = validate(model, DEVICE, val_loader)
-                    rich.print(f"step={step}, val_loss={val_loss}")
-                    if val_loss < best_val:                      # save only when validation improves
-                        best_val = val_loss
-                        torch.save(model.state_dict(), checkpoint_file)
-
-                if step >= NUM_STEPS:
-                    break
-
-            epoch += 1
+    history = train(model, optimiser, scheduler, train_loader, val_loader, DEVICE, NUM_STEPS, EVAL_EVERY, checkpoint_file)
+    plot_history(history, "results/transformer_training_curves.png")
 
     model.load_state_dict(torch.load(checkpoint_file, map_location=DEVICE))
     model.eval()
