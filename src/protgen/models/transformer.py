@@ -112,16 +112,17 @@ class TransformerLanguageModel(nn.Module):
         self.linear = nn.Linear(d_model, vocab_size)
 
 
-    def forward(self, token_ids):
+    def forward(self, token_ids, return_hidden=False):
         T = token_ids.size(1)
         ones = torch.ones(T, T, device=token_ids.device)
         mask = torch.tril(ones)[None]
         h = self.pos(self.embeddings(token_ids))
-        
+
         for layer in self.layers:
             h = layer(h, mask)
 
-        return self.linear(h)
+        logits = self.linear(h)
+        return (logits, h) if return_hidden else logits
 
     # sample is inspired by the notebook version for the RNN
     def sample(self, BOS, PAD, batch_size=1, num_steps=128, temperature=1.0, prevent_repetitions=False):
