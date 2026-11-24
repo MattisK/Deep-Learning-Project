@@ -22,6 +22,7 @@ source hpc/env.sh   # uv on the PATH, caches off the home quota
 mkdir -p logs   # the study database lives here, and logs/ is gitignored so a clone has none
 
 export TQDM_DISABLE=1   # the progress bar would fill the .out file with thousands of lines
+export MPLBACKEND=Agg   # a compute node has no display, so matplotlib must not look for one
 
 # The final run with the winning hyperparameters from the study.
 uv run python src/protgen/models/transformer.py

@@ -1,9 +1,9 @@
+import csv
 import math
 import rich
 from pathlib import Path
 from tqdm import tqdm
 
-import matplotlib.pyplot as plt
 import torch
 import torch.nn.functional as F
 from torch import nn
@@ -260,26 +260,13 @@ def train(model, optimiser, scheduler, train_loader, val_loader, device, num_ste
     return history
 
 
-# Two panels like results/mlp_training_curves.png, made with the pyplot interface also used in
-# eval/compare_structures.py: https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.subplots.html
-def plot_history(history, path):
-    epochs = [record["epoch"] for record in history]
-
-    figure, (left, right) = plt.subplots(1, 2, figsize=(10, 4))
-
-    left.plot(epochs, [record["train_loss"] for record in history], color="red", label="Train Loss")
-    left.plot(epochs, [record["val_loss"] for record in history], color="blue", label="Val Loss")
-    left.set_xlabel("Epoch")
-    left.set_ylabel("Loss")
-    left.legend()
-
-    right.plot(epochs, [record["train_acc"] for record in history], color="red", label="Train Acc")
-    right.plot(epochs, [record["val_acc"] for record in history], color="blue", label="Val Acc")
-    right.set_xlabel("Epoch")
-    right.set_ylabel("Accuracy")
-    right.legend()
-
-    figure.savefig(path)
+# The recorded curves, so the figure can be made afterwards by plot_training.py instead of
+# inside the training job. csv.DictWriter as in https://docs.python.org/3/library/csv.html
+def write_history(history, path):
+    with open(path, "w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(history[0]))
+        writer.writeheader()
+        writer.writerows(history)
 
 
 if __name__ == "__main__":
@@ -332,7 +319,7 @@ if __name__ == "__main__":
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimiser, lambda step: learning_rate(step, D_MODEL, WARMUP_STEPS))
 
     history = train(model, optimiser, scheduler, train_loader, val_loader, DEVICE, num_steps, steps_per_epoch, checkpoint_file)
-    plot_history(history, "results/transformer_training_curves.png")
+    write_history(history, "results/transformer_training_history.csv")
 
     model.load_state_dict(torch.load(checkpoint_file, map_location=DEVICE))
     model.eval()
