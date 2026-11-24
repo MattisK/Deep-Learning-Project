@@ -288,19 +288,20 @@ if __name__ == "__main__":
     DEVICE = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
     rich.print(f"Device: {DEVICE}")
 
-    BATCH_SIZE = 64
+    BATCH_SIZE = 128
     SHUFFLE = True
 
     RETRAIN = True
 
+    # Best trial from logs/tuning_transformer.db, ranked on its best epoch (trial 14, val_loss 1.5672).
     # d_model / heads = 64, the d_k the paper uses (section 3.2.2)
-    D_MODEL = 512
-    HEADS = 8
-    D_FEED_FORWARD = 4*512
-    NUM_LAYERS = 4
-    DROPOUT = 0.1
+    D_MODEL = 192
+    HEADS = 3
+    D_FEED_FORWARD = 4*192
+    NUM_LAYERS = 6
+    DROPOUT = 0.161
 
-    WARMUP_STEPS = 4_000
+    WARMUP_STEPS = 1_000
     NUM_EPOCHS = 100        # the same budget the trials in tuning_transformer.py are given
 
     train_set = ProteinDataset("data/train.csv")

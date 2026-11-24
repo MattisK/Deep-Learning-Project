@@ -23,9 +23,9 @@ mkdir -p logs   # the study database lives here, and logs/ is gitignored so a cl
 
 export TQDM_DISABLE=1   # the progress bar would fill the .out file with thousands of lines
 
+# The final run with the winning hyperparameters from the study.
+uv run python src/protgen/models/transformer.py
+
 # The Optuna study. It writes logs/tuning_transformer.db, which outlives the job: if the job runs
 # out of walltime, submit this again and the study carries on from the trials already in there.
-uv run python src/protgen/tuning_transformer.py
-
-# The final run, once the winning hyperparameters are copied into transformer.py:
-#uv run python src/protgen/models/transformer.py
+#uv run python src/protgen/tuning_transformer.py

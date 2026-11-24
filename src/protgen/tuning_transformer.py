@@ -5,7 +5,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from protgen.data import ProteinDataset
-from protgen.models.transformer import TransformerLanguageModel, evaluate, learning_rate, train
+from protgen.models.transformer import TransformerLanguageModel, learning_rate, train
 
 
 if __name__ == "__main__":
@@ -63,7 +63,11 @@ if __name__ == "__main__":
 
         # No checkpoint file: a trial is only trained to get its validation loss
         history = train(model, optimiser, scheduler, train_loader, val_loader, DEVICE, num_steps, steps_per_epoch, None)
-        val_loss, val_acc = evaluate(model, DEVICE, val_loader)
+
+        # The best epoch, not the last one. The final training in transformer.py keeps the
+        # checkpoint of the best epoch too, so this is the number the trials should be ranked on.
+        best = min(history, key=lambda record: record["val_loss"])
+        val_loss, val_acc = best["val_loss"], best["val_acc"]
 
         trial.set_user_attr("history", history)   # the curves of the trial, kept in the database
 
