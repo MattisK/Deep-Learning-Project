@@ -1,0 +1,6 @@
+lambda=0: fraction classified as HU = 0.453
+lambda=0.25: fraction classified as HU = 0.516
+lambda=0.5: fraction classified as HU = 0.891
+lambda=0.75: fraction classified as HU = 0.984
+lambda=1: fraction classified as HU = 1.000
+lambda=2: fraction classified as HU = 1.000
