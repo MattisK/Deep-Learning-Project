@@ -17,7 +17,7 @@ if __name__ == "__main__":
     SHUFFLE = True
 
     NUM_TRIALS = 20
-    NUM_STEPS = 5_000   # same as in training.py, so a trial is trained like the final model
+    NUM_STEPS = 25_000   # same as in training.py, so a trial is trained like the final model
 
     train_set = ProteinDataset("data/train.csv")
     val_set = ProteinDataset("data/val.csv")

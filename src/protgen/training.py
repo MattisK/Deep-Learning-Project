@@ -84,7 +84,7 @@ if __name__ == "__main__":
     EMB_DIM = 20
     HIDDEN = 512
     LEARNING_RATE = 6.9e-4
-    NUM_STEPS = 5_000
+    NUM_STEPS = 25_000
 
     train_set = ProteinDataset("data/train.csv")
     val_set = ProteinDataset("data/val.csv")
