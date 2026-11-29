@@ -11,14 +11,18 @@ from protgen.data import IGNORE_INDEX, ProteinDataset
 
 
 class Head(nn.Module):
-    def __init__(self, d_model=128, num_families=3):
+    def __init__(self, d_model=192, hidden_size=512, num_hidden_layers=2, dropout=0.3, num_families=3):
         super().__init__()
 
-        self.net = nn.Sequential(
-            nn.Linear(d_model, d_model),
-            nn.ReLU(),
-            nn.Linear(d_model, num_families)
-        )
+        layers = [] 
+        size = d_model
+        
+        for _ in range(num_hidden_layers):
+            layers += [nn.Linear(size, hidden_size), nn.ReLU(), nn.Dropout(dropout)]
+            size = hidden_size
+
+        layers.append(nn.Linear(size, num_families))
+        self.net = nn.Sequential(*layers)
 
     def forward(self, hidden):
         return self.net(hidden)
@@ -66,15 +70,27 @@ def accuracy(val_loader, device, head, model, sample=None):
     return correct / total
 
 
+def validate(model, head, val_loader, device, pad):
+    head.eval()
+
+    with torch.no_grad():
+        losses = [classifier_loss(model, head, batch, device, pad).item() for batch in val_loader]
+
+    head.train()
+
+    return sum(losses) / len(losses)
+
+
 if __name__ == "__main__":
     torch.manual_seed(0)
 
     #DEVICE = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
     DEVICE = torch.device("cpu")
 
-    LR = 0.001
-    NUM_STEPS = 500
-    BATCH_SIZE = 64
+    LR = 0.00154
+    NUM_STEPS = 50
+    BATCH_SIZE = 128
+    PATIENCE = 5
     SHUFFLE = True
 
     train_set = ProteinDataset("data/train.csv")
@@ -95,23 +111,33 @@ if __name__ == "__main__":
     head = Head().to(DEVICE)
     optimiser = torch.optim.Adam(head.parameters(), lr=LR)
 
-    step = 0
-    with tqdm(total=NUM_STEPS) as tqdm_bar:
-        while step < NUM_STEPS:
-            for batch in train_loader:
-                optimiser.zero_grad()
-                loss = classifier_loss(model, head, batch, DEVICE, PAD)
-                loss.backward()
-                optimiser.step()
-                step += 1
-                tqdm_bar.update(1)
+    best_val = float("inf")
+    best_state = None
+    epochs_without_improvement = 0
 
-                if step % 250 == 0:
-                    tqdm.write(f"step={step} loss={loss.item()}")
+    head.train()
+    for epoch in range(NUM_STEPS):
+        for batch in tqdm(train_loader, desc=f"epoch {epoch}"):
+            optimiser.zero_grad()
+            loss = classifier_loss(model, head, batch, DEVICE, PAD)
+            loss.backward()
+            optimiser.step()
 
-                if step >= NUM_STEPS:
-                    break
+        val_loss = validate(model, head, val_loader, DEVICE, PAD)
+        rich.print(f"epoch={epoch}, train_loss={loss.item()}, val_loss={val_loss}")
 
+        if val_loss < best_val:
+            best_val = val_loss
+            best_state = {key: value.clone() for key, value in head.state_dict().items()}
+            epochs_without_improvement = 0
+            torch.save(head.state_dict(), "head.ckpt")
+        else:
+            epochs_without_improvement += 1
+            if epochs_without_improvement >= PATIENCE:
+                break
+
+    head.load_state_dict(best_state)
+    head.eval()
     torch.save(head.state_dict(), "head.ckpt")
     for sample in (0, 5, 10, 25, 50, 100):
         rich.print(f"sample of {sample}: accuracy={accuracy(val_loader, DEVICE, head, model, sample)}")

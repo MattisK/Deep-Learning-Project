@@ -104,7 +104,7 @@ class TransformerLayer(nn.Module):
 
 
 class TransformerLanguageModel(nn.Module):
-    def __init__(self, vocab_size, d_model=512, heads=8, d_feed_forward=512, num_layers=4, dropout=0.1, max_len=129): # heads, d_feed_forward and D_model chosen as in the paper
+    def __init__(self, vocab_size, d_model=192, heads=3, d_feed_forward=768, num_layers=6, dropout=0.161, max_len=129): # heads, d_feed_forward and D_model chosen as in the paper
         super(TransformerLanguageModel, self).__init__()
         self.d_model = d_model
         self.embeddings = nn.Embedding(vocab_size, d_model)
