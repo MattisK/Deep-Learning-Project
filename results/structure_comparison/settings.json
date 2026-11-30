@@ -3,7 +3,11 @@
     "real=results/eval/control_real",
     "shuffled=results/eval/control_shuffled",
     "mlp=results/eval/mlp",
-    "transformer=results/eval/transformer"
+    "transformer=results/eval/transformer",
+    "lam0=results/eval/guided_HU_lam0",
+    "lam0.5=results/eval/guided_HU_lam0.5",
+    "lam1=results/eval/guided_HU_lam1",
+    "lam2=results/eval/guided_HU_lam2"
   ],
   "reference": null,
   "out": "results/structure_comparison",
