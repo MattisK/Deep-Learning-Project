@@ -50,7 +50,7 @@ if __name__ == "__main__":
     DEVICE = torch.device("cpu")
 
     FAMILY = "HU"
-    LAMBDAS = (0, 0.25, 0.5, 0.75, 1, 2)
+    LAMBDAS = (5, 10, 20, 50, 100, 1000)
 
     train_set = ProteinDataset("data/train.csv")
     BOS, EOS, PAD = (train_set.vocab[t] for t in ("<BOS>", "<EOS>", "<PAD>"))
