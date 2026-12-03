@@ -241,3 +241,14 @@ tests/
 .DS_Store
 
 .vscode/
+
+# Generated output. All of it is rebuilt by the scripts in src/protgen/ from the sequence CSVs
+# and the checkpoints, and the figures and tables the report actually uses live in the report
+# itself, so none of it needs to be in a commit.
+results/eval/
+results/figures/
+results/tables/
+# 11 MB; `uv run python src/protgen/models/cfg.py` rebuilds it in 20 minutes
+conditional_transformer_scratch.ckpt
+# 12 KB and 30 seconds; independent_classifier.py rebuilds it
+independent_classifier.ckpt

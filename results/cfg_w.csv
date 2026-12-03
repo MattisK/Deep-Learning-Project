@@ -1,0 +1,8 @@
+strength,n,frac_family_head,frac_family_independent,nearest_identity_median,mean_pairwise_identity,median_length,mean_plddt
+0.0,64,1.0,1.0,0.7524,0.3747,94,nan
+0.5,64,1.0,1.0,0.8011,0.4037,93,nan
+1.0,64,1.0,0.9844,0.8041,0.3913,92,nan
+2.0,64,1.0,1.0,0.7778,0.4422,91,nan
+3.0,64,1.0,1.0,0.7551,0.4251,91,nan
+5.0,64,1.0,0.9844,0.7188,0.4385,89,nan
+10.0,64,0.9375,0.9531,0.5189,0.2804,85,nan
