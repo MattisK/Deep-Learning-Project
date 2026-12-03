@@ -12,10 +12,9 @@ from protgen.models.mlp import MLP
 from protgen.models.transformer import to_sequence
 
 
-# The MLP version of language_model_loss in transformer.py (eq. 2 and eq. 7 in the project description).
-# The transformer predicts each position from the whole prefix, the MLP only from the previous
-# `context` tokens, so the batch is first cut into windows of `context` tokens.
-def mlp_loss(model, batch, device, BOS):
+# The windows the MLP is trained on, split out of mlp_loss because evaluate_models.py needs the
+# logits and the targets rather than the loss they are reduced to.
+def mlp_windows(model, batch, BOS):
     x, x_shifted, _, lengths = batch
 
     T = int(lengths.max()) + 2
@@ -28,12 +27,19 @@ def mlp_loss(model, batch, device, BOS):
     x = F.pad(x, (model.context - 1, 0), value=BOS)
 
     windows = x.unfold(1, model.context, 1)                     # [B, T, context]   window t = the `context` tokens up to x[t]
-    windows = windows.reshape(-1, model.context).to(device)     # [B*T, context]
-    targets = x_shifted.reshape(-1).to(device)                  # [B*T]             target t = x[t+1]
 
-    logits = model(windows)                                     # [B*T, vocab_size]
+    return windows.reshape(-1, model.context), x_shifted.reshape(-1)   # target t = x[t+1]
 
-    return F.cross_entropy(logits, targets, ignore_index=IGNORE_INDEX)
+
+# The MLP version of language_model_loss in transformer.py (eq. 2 and eq. 7 in the project description).
+# The transformer predicts each position from the whole prefix, the MLP only from the previous
+# `context` tokens, so the batch is first cut into windows of `context` tokens.
+def mlp_loss(model, batch, device, BOS):
+    windows, targets = mlp_windows(model, batch, BOS)
+
+    logits = model(windows.to(device))                          # [B*T, vocab_size]
+
+    return F.cross_entropy(logits, targets.to(device), ignore_index=IGNORE_INDEX)
 
 
 def validate(model, device, val_loader, BOS):

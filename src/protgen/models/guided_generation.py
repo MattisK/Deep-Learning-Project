@@ -37,7 +37,9 @@ def family_fraction(sequences, dataset, model, head, family):
     with torch.no_grad():
         for sequence in sequences:
             sequence = sequence[:127]
-            _, h = model(dataset.encode(sequence)[None], return_hidden=True)
+            # encode() builds the tensor on the CPU, so it has to follow the model
+            tokens = dataset.encode(sequence)[None].to(model.embeddings.weight.device)
+            _, h = model(tokens, return_hidden=True)
             hits += int(head(h)[0, len(sequence)].argmax() == family)
 
     return hits / len(sequences)
