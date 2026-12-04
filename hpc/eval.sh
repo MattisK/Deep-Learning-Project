@@ -24,13 +24,26 @@ source hpc/env.sh
 
 export TQDM_DISABLE=1   # the progress bar would fill the .out file with thousands of lines
 
-# What phase 2 still needs: the retrained transformer and the six guidance strengths. A set that
-# fails does not stop the ones after it, so the job keeps whatever it got through.
-# control_real, control_shuffled and mlp are already in results/eval/ and do not change.
-for name in transformer \
-            guided_HU_lam0 guided_HU_lam0.25 guided_HU_lam0.5 \
-            guided_HU_lam0.75 guided_HU_lam1 guided_HU_lam2
+# Phase 3: the seven guidance strengths of WS in src/protgen/models/cfg.py. A set that fails does
+# not stop the ones after it, so the job keeps whatever it got through. Phase 2 and the controls
+# are already in results/eval/ and do not change.
+for w in 0 0.5 1 2 3 5 10
 do
-    echo "=== $name ==="
-    uv run --group eval python eval/eval.py --samples "results/sequences/$name.csv" --fold
+    echo "=== cfg_HU_w$w ==="
+    uv run --group eval python eval/eval.py --samples "results/sequences/cfg_HU_w$w.csv" --fold
 done
+
+# results/eval/ is in .gitignore, so this table is what comes home from the job: one row per
+# structure. The real proteins come first and are therefore the TM-score panel, the same 25 of
+# them as in results/structure_comparison/ because the panel is drawn with seed 0. Eight sets is
+# the most compare_structures.py can colour, and seven strengths plus the panel is exactly eight.
+echo "=== comparison ==="
+uv run --group eval python eval/compare_structures.py --out results/structure_comparison_cfg \
+    --sets real=results/eval/control_real \
+           w0=results/eval/cfg_HU_w0 \
+           w0.5=results/eval/cfg_HU_w0.5 \
+           w1=results/eval/cfg_HU_w1 \
+           w2=results/eval/cfg_HU_w2 \
+           w3=results/eval/cfg_HU_w3 \
+           w5=results/eval/cfg_HU_w5 \
+           w10=results/eval/cfg_HU_w10

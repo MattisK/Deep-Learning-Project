@@ -24,8 +24,17 @@ mkdir -p logs   # the study database lives here, and logs/ is gitignored so a cl
 export TQDM_DISABLE=1   # the progress bar would fill the .out file with thousands of lines
 export MPLBACKEND=Agg   # a compute node has no display, so matplotlib must not look for one
 
-# The final run with the winning hyperparameters from the study.
-uv run python src/protgen/models/transformer.py
+# Uncomment the one run you want. Both checkpoints are finished and committed, so leaving these
+# commented is deliberate: an accidental `bsub < hpc/train.sh` would otherwise overwrite one.
+
+# Phase 1, the final run with the winning hyperparameters from the study. Overwrites
+# src/protgen/models/transformer_language_model.ckpt.
+#uv run python src/protgen/models/transformer.py
+
+# Phase 3, the conditional transformer. It writes the seven results/sequences/cfg_HU_w*.csv that
+# hpc/eval.sh folds. Set TRAIN = False in cfg.py first if the checkpoint is already there, so that
+# this only samples.
+#uv run python src/protgen/models/cfg.py
 
 # The Optuna study. It writes logs/tuning_transformer.db, which outlives the job: if the job runs
 # out of walltime, submit this again and the study carries on from the trials already in there.
