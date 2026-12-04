@@ -31,10 +31,8 @@ export MPLBACKEND=Agg   # a compute node has no display, so matplotlib must not 
 # src/protgen/models/transformer_language_model.ckpt.
 #uv run python src/protgen/models/transformer.py
 
-# Phase 3, the conditional transformer. It writes the seven results/sequences/cfg_HU_w*.csv that
-# hpc/eval.sh folds. Set TRAIN = False in cfg.py first if the checkpoint is already there, so that
-# this only samples.
-#uv run python src/protgen/models/cfg.py
+# Phase 3, the conditional transformer, has its own script: bsub < hpc/cfg.sh. It asks for two
+# hours rather than the 24 below, which is what gets it through the queue.
 
 # The Optuna study. It writes logs/tuning_transformer.db, which outlives the job: if the job runs
 # out of walltime, submit this again and the study carries on from the trials already in there.
