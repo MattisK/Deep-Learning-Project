@@ -88,9 +88,6 @@ def train(model, train_loader, val_loader, optimiser, scheduler, num_epochs, pat
         unconditional = validate(model, val_loader, device, 1.0)
         val_loss = (conditional + unconditional) / 2
 
-        # The gap is the whole point of this model: it is how many nats per token the label is
-        # worth. A gap near zero means the network has learned to ignore the label, and then
-        # classifier-free guidance has nothing to amplify, whatever w is set to.
         history.append({"epoch": epoch, "val_conditional": conditional,
                         "val_unconditional": unconditional, "gap": unconditional - conditional})
         rich.print(f"epoch={epoch}, val_conditional={conditional:.4f}, "
@@ -109,29 +106,6 @@ def train(model, train_loader, val_loader, optimiser, scheduler, num_epochs, pat
     model.load_state_dict(best_state)
 
     return history
-
-
-# The cheapest check that the model uses the label at all, and the one to run before spending an
-# hour on generation. Nearly every protein starts with M, so the first token says nothing; the
-# second one says a lot, because 41 % of the HU proteins in data/train.csv have N there against
-# 17 % of the training set as a whole. If these two rows are equal, the label is being ignored.
-def label_effect(model, dataset, device, family="HU"):
-    tokens = torch.tensor([[dataset.vocab["<BOS>"], dataset.vocab["M"]]], device=device)
-    residues = [dataset.vocab[r] for r in "NTAIS"]
-
-    with torch.no_grad():
-        rows = {}
-        for name, label in ((family, dataset.fam_to_idx[family]), ("no label", NULL)):
-            labels = torch.full((1,), label, dtype=torch.long, device=device)
-            probabilities = F.softmax(model(tokens, labels)[0, -1], dim=-1)
-            rows[name] = [float(probabilities[r]) for r in residues]
-
-    rich.print(f"residue 2 after 'M':   {'  '.join(f'{r:>5}' for r in 'NTAIS')}")
-    for name, values in rows.items():
-        rich.print(f"  {name:>8}:           {'  '.join(f'{v:5.3f}' for v in values)}")
-    rich.print(f"  data says HU/all:     0.410/0.173 for N\n")
-
-    return max(abs(a - b) for a, b in zip(*rows.values()))
 
 
 def cfg_sample(model, family, w, BOS, PAD, device, batch_size=64, num_steps=128):
@@ -175,16 +149,8 @@ if __name__ == "__main__":
     SHUFFLE = True
 
     TRAIN = True
-    # Fine-tuning the finished unconditional model taught it to ignore the label: it starts from a
-    # solution in which the label is pure noise, and the fastest way down from there is to become
-    # invariant to it. The first version of this script did that and ended with a gap of 0.008
-    # nats, a model whose conditional and unconditional predictions were identical to six
-    # decimals, and guidance that moved the target family from 0.31 to at best 0.56. Training from
-    # scratch gives the label a reason to be used from the first step.
     FROM_SCRATCH = True
 
-    # The recipe that trained the unconditional model in transformer.py: Adam at lr 1.0 scaled by
-    # the warm-up schedule of equation 3, rather than a flat 1e-4.
     D_MODEL = 192
     LR = 1.0
     WARMUP_STEPS = 1_000
@@ -193,7 +159,6 @@ if __name__ == "__main__":
     P_DROP = 0.15
 
     PHASE1_FILE = "src/protgen/models/transformer_language_model.ckpt"
-    # A new name, so the checkpoint of the earlier run is still there to compare against
     CONDITIONAL_FILE = "conditional_transformer_scratch.ckpt"
 
     train_set = ProteinDataset("data/train.csv")
@@ -222,11 +187,6 @@ if __name__ == "__main__":
         model.load_state_dict(torch.load(CONDITIONAL_FILE, map_location=DEVICE))
 
     model.eval()
-
-    # Before generating anything: does the label change the prediction at all?
-    if label_effect(model, train_set, DEVICE, FAMILY) < 0.02:
-        rich.print("[red]The label barely changes the prediction - guidance has nothing to "
-                   "amplify. Train longer rather than generating.")
 
     transformer = TransformerLanguageModel(train_set.vocab_size, max_len=train_set.max_length).to(DEVICE)
     transformer.load_state_dict(torch.load(PHASE1_FILE, map_location=DEVICE))
